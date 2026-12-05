@@ -389,7 +389,7 @@
 @media (max-width: 699px) {
   :root { scroll-padding-bottom: 4.75rem; }
   h1 { font-size: clamp(2.3rem, 10.2vw, 4.5rem); }
-  .hero { min-height: clamp(35rem, 82svh, 43rem); }
+  .hero { min-height: 100svh; min-height: 100dvh; }
   .hero-inner { padding-block: 2.25rem 5.25rem; }
   .hero-media::after {
     background:
