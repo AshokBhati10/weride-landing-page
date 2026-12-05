@@ -141,6 +141,18 @@
     @apply absolute bottom-3 right-3 inline-grid size-9 place-items-center rounded-action border border-on-dark/30 bg-asphalt/60 text-base text-on-dark hover:border-on-dark/70 nav:bottom-4 nav:right-4;
   }
   .device { @apply block h-auto max-w-full; filter: drop-shadow(0 10px 16px rgb(0 0 0 / 32%)); }
+  .device-recap {
+    @apply relative overflow-hidden;
+    /* Crop the phone silhouette from the 720 × 1499 recap image. */
+    aspect-ratio: 620 / 1303;
+    border-radius: 16.5% / 7.9%;
+  }
+  .device-recap > img {
+    @apply absolute h-auto max-w-none;
+    width: 116.13%;
+    left: -8.06%;
+    top: -4.45%;
+  }
 
   .trust-strip { @apply border-b border-asphalt-line bg-asphalt-card text-on-dark; }
   .trust-grid { @apply grid nav:grid-cols-3; }
