@@ -38,11 +38,31 @@ function useActiveSection() {
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [visible, setVisible] = useState(false);
   const trigger = useRef(null);
   const drawer = useRef(null);
   const closeButton = useRef(null);
   const reduced = useReducedMotion();
   const active = useActiveSection();
+
+  useEffect(() => {
+    function getScrollPosition() {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      return Math.max(0, Math.min(window.scrollY, maxScroll));
+    }
+
+    let previousPosition = getScrollPosition();
+    function updateVisibility() {
+      const position = getScrollPosition();
+      if (position !== previousPosition) {
+        setVisible(position > 0 && position < previousPosition);
+        previousPosition = position;
+      }
+    }
+
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    return () => window.removeEventListener('scroll', updateVisibility);
+  }, []);
 
   function hideDrawer() {
     drawer.current.close();
@@ -88,7 +108,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="site-header">
+      <header className="site-header" hidden={!visible}>
         <div className="wrap nav-row">
           <a className="brand nav-brand" href="#top" aria-label="WeRide home">
             <img src={asset('weride-logo.webp')} width="28" height="28" alt="" />
