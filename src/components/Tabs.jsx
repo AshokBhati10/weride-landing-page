@@ -35,6 +35,7 @@ export default function Tabs({ prefix, label, items, className, children }) {
   const tabs = useRef([]);
   const panels = useRef([]);
   const request = useRef(0);
+  const swipeStart = useRef(null);
   const reduced = useReducedMotion();
   const visible = reduced ? active : presented;
 
@@ -89,6 +90,30 @@ export default function Tabs({ prefix, label, items, className, children }) {
     tabs.current[next].focus({ preventScroll: true });
   }
 
+  function startSwipe(event) {
+    if (prefix !== 'demo' || event.pointerType !== 'touch' || !window.matchMedia('(max-width: 699px)').matches) return;
+    swipeStart.current = event.isPrimary
+      ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+      : null;
+  }
+
+  function finishSwipe(event) {
+    const start = swipeStart.current;
+    if (start?.id !== event.pointerId) return;
+    swipeStart.current = null;
+
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
+
+    const next = active - Math.sign(dx);
+    if (next >= 0 && next < items.length) select(next);
+  }
+
+  function cancelSwipe(event) {
+    if (swipeStart.current?.id === event.pointerId) swipeStart.current = null;
+  }
+
   return (
     <div className={className}>
       <div className="tab-list" role="tablist" aria-label={label}>
@@ -104,7 +129,8 @@ export default function Tabs({ prefix, label, items, className, children }) {
           </button>
         ))}
       </div>
-      <div className="tab-panels" data-ride={ride && !reduced ? (ride.direction > 0 ? 'forward' : 'reverse') : undefined}>
+      <div className="tab-panels" data-ride={ride && !reduced ? (ride.direction > 0 ? 'forward' : 'reverse') : undefined}
+        onPointerDown={startSwipe} onPointerUp={finishSwipe} onPointerCancel={cancelSwipe}>
         {items.map((item, index) => {
           const showing = index === visible;
           const arriving = ride?.destination === index && !reduced;

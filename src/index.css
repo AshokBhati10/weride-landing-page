@@ -400,6 +400,7 @@
   .hero .actions { gap: 0.5rem 0.625rem; margin-top: 1.125rem; }
   .hero .actions .text-link { min-height: 32px; display: inline-flex; align-items: center; }
 
+  .demo-card .tab-panels { touch-action: pan-y pinch-zoom; }
   .demo-card .demo-tow {
     top: .125rem;
     bottom: auto;
