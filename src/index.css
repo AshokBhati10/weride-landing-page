@@ -1,0 +1,401 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: Overpass;
+  src: url('/assets/Overpass-Medium.woff2') format('woff2');
+  font-weight: 400 500;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: Overpass;
+  src: url('/assets/Overpass-Bold.woff2') format('woff2');
+  font-weight: 600 750;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: Overpass;
+  src: url('/assets/Overpass-Black.woff2') format('woff2');
+  font-weight: 800 950;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    --header: 64px;
+    --gutter: clamp(1.125rem, 5vw, 4.25rem);
+    color-scheme: light;
+    scrollbar-color: theme('colors.muted') theme('colors.paper');
+    scroll-padding-top: calc(var(--header) + 1rem);
+  }
+
+  body { @apply bg-paper font-overpass text-base leading-relaxed text-ink; }
+  [hidden] { display: none !important; }
+
+  :is(a, button, summary, [role='tabpanel']):focus-visible {
+    outline: 2px solid theme('colors.ink');
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px theme('colors.card');
+  }
+
+  :is(section, main)[tabindex='-1']:focus { outline: none; }
+  h1, h2, h3 { @apply font-black; letter-spacing: -0.038em; line-height: 1.02; }
+  h1 { font-size: clamp(3.5rem, 6.25vw, 6rem); }
+  h2 { font-size: clamp(2.25rem, 4.55vw, 4.25rem); text-wrap: balance; }
+  h3 { font-size: clamp(1.25rem, 2.15vw, 1.65rem); }
+}
+
+@layer components {
+  .wrap { width: min(100% - 2 * var(--gutter), 1200px); margin-inline: auto; }
+  .section { padding-block: clamp(3.5rem, 6.8vw, 6.75rem); }
+  .card-section { @apply bg-card; }
+  .dark-section { @apply bg-asphalt text-on-dark; color-scheme: dark; }
+  .eyebrow { @apply text-xs font-semibold uppercase leading-snug tracking-[0.13em]; margin-bottom: 0.875rem; }
+  .dark-section .eyebrow { @apply text-accent; }
+  .section-intro { max-width: 46rem; margin-bottom: clamp(1.65rem, 3.8vw, 3rem); }
+  .section-intro p:not(.eyebrow) { @apply mt-3 max-w-[58ch] text-muted; }
+  .dark-section .section-intro p:not(.eyebrow) { @apply text-muted-dark; }
+
+  .skip { @apply fixed left-3 top-3 z-[10000] -translate-y-[170%] rounded-action bg-card px-4 py-2 text-ink focus:translate-y-0; }
+  .scroll-progress { @apply pointer-events-none fixed inset-x-0 top-0 z-[90] h-[3px] origin-left bg-accent; }
+  .site-header { @apply pointer-events-none fixed inset-x-0 top-2 z-50 text-on-dark; }
+  .nav-row {
+    @apply pointer-events-auto grid grid-cols-[1fr_auto_auto] items-center gap-1 rounded-full border border-asphalt-line bg-asphalt px-2 py-[3px] nav:gap-3 nav:px-4;
+    width: min(100% - 1.5rem, 66rem);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+  }
+  @media (min-width: 700px) {
+    .nav-row { grid-template-columns: 1fr auto 1fr; }
+  }
+  .brand { @apply inline-flex w-fit items-center gap-2 text-[1.55rem] font-black leading-none tracking-[-0.03em]; }
+  .brand img { @apply size-[26px] shrink-0; }
+  .nav-brand { @apply min-h-11 gap-1.5 text-xl; }
+  .nav-brand img { @apply size-7 rounded-md; }
+  .nav-links { @apply hidden items-center nav:flex; }
+  .nav-links a {
+    @apply relative flex min-h-11 items-center justify-center whitespace-nowrap rounded-action px-3 text-sm font-semibold text-muted-dark transition-colors hover:text-on-dark motion-reduce:transition-none;
+  }
+  .nav-links a[aria-current] { @apply text-on-dark; }
+  .nav-links a[aria-current]::after {
+    content: '';
+    @apply absolute bottom-1 left-1/2 h-0.5 w-3 -translate-x-1/2 rounded-full bg-accent;
+  }
+  .nav-row .nav-cta { @apply justify-self-end whitespace-nowrap rounded-full px-2.5 text-accent hover:bg-asphalt-card nav:px-3; }
+  .nav-cta-wide { @apply hidden nav:inline; }
+  .nav-cta-short { @apply nav:hidden; }
+  .icon-button { @apply grid size-11 place-items-center rounded-action border border-asphalt-line text-xl text-on-dark; }
+  .menu-trigger { @apply rounded-full border-transparent bg-asphalt hover:bg-asphalt-card nav:hidden; }
+  #mobile-menu { @apply fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 bg-asphalt p-0 text-on-dark; }
+  .drawer-content { @apply pb-8 pt-4; }
+  .drawer-content button { @apply ml-auto; }
+  .drawer-content nav { @apply mt-8 grid; }
+  .drawer-content nav a { @apply border-b border-asphalt-line py-3 text-xl font-semibold; }
+  .drawer-content nav a[aria-current] { @apply text-accent; }
+  .mobile-cta { @apply fixed inset-x-0 bottom-0 z-40 border-t border-asphalt-line bg-asphalt px-4 pt-2 nav:hidden; padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+  .mobile-cta .button { @apply w-full; }
+
+  .actions { @apply mt-6 flex flex-wrap items-center gap-3; }
+  .button { @apply inline-flex min-h-11 w-fit max-w-full items-center justify-center gap-2 rounded-action border border-transparent px-4 py-2.5 text-center text-sm font-semibold leading-tight; }
+  .button svg { @apply shrink-0; }
+  .button-primary { @apply bg-accent text-on-accent; }
+  .button-primary:hover { background: color-mix(in srgb, theme('colors.accent') 89%, theme('colors.card')); }
+  .button-secondary { @apply border-asphalt-line text-on-dark hover:border-muted-dark; }
+  .button-dark { @apply bg-asphalt text-on-dark hover:bg-asphalt-card; }
+  .text-link { @apply w-fit font-semibold underline underline-offset-4; }
+  .text-link:hover { text-decoration-thickness: 2px; }
+
+  .hero {
+    @apply relative isolate grid overflow-hidden;
+    min-height: clamp(38rem, 80svh, 50rem);
+    padding-top: var(--header);
+  }
+  .hero-inner {
+    @apply relative grid content-center;
+    padding-block: clamp(3.25rem, 8svh, 6.5rem);
+  }
+  .hero h1 { max-width: 18ch; }
+  .hero h1 em { @apply block not-italic text-accent; }
+  .hero-description { @apply mt-5 max-w-[33ch] text-muted-dark; font-size: clamp(1rem, 1.65vw, 1.25rem); }
+  .hero-status { @apply mt-5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-dark; }
+  .hero-status svg { @apply text-lg text-accent; }
+  .hero-media {
+    @apply pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden;
+    top: 0;
+  }
+  .hero-media::after {
+    content: '';
+    @apply absolute inset-0;
+    background:
+      linear-gradient(90deg, rgb(10 10 10 / 96%) 0%, rgb(10 10 10 / 90%) 27%, rgb(10 10 10 / 75%) 49%, rgb(10 10 10 / 25%) 72%, rgb(10 10 10 / 8%) 100%),
+      linear-gradient(0deg, rgb(10 10 10 / 75%), transparent 30%);
+  }
+  .hero-video {
+    @apply block size-full object-cover;
+    filter: brightness(1.12) contrast(1.02) saturate(1.06);
+    object-position: 62% center;
+  }
+  .hero-video-button {
+    @apply absolute bottom-3 right-3 inline-grid size-9 place-items-center rounded-action border border-on-dark/30 bg-asphalt/60 text-base text-on-dark hover:border-on-dark/70 nav:bottom-4 nav:right-4;
+  }
+  .device { @apply block h-auto max-w-full; filter: drop-shadow(0 10px 16px rgb(0 0 0 / 32%)); }
+
+  .trust-strip { @apply border-b border-asphalt-line bg-asphalt-card text-on-dark; }
+  .trust-grid { @apply grid nav:grid-cols-3; }
+  .trust-item { @apply flex flex-wrap items-baseline gap-x-3 gap-y-2 border-b border-asphalt-line py-3 nav:block nav:border-b-0 nav:px-5 nav:py-5; }
+  .trust-item:last-child { @apply border-b-0; }
+  .trust-item strong { @apply text-xl font-black leading-none text-accent; }
+  .trust-item span { @apply block text-sm text-muted-dark nav:mt-1; }
+
+  .problem-grid { @apply grid items-center gap-6 nav:grid-cols-[0.94fr_1.06fr] nav:gap-10; }
+  .problem-list { @apply mt-5 grid list-disc gap-1.5 pl-5 text-muted; }
+  .problem-list li::marker { color: theme('colors.ink'); }
+  .road-cinema { @apply min-w-0 overflow-hidden rounded-panel border border-asphalt-line bg-asphalt text-on-dark shadow-rest; }
+  .road-cinema-stage { @apply relative isolate aspect-video overflow-hidden bg-asphalt; }
+  .road-cinema-photo { @apply absolute inset-0 h-full w-full object-cover; }
+  .road-cinema-plane, .road-cinema-scrim { @apply pointer-events-none absolute inset-0; }
+  .road-cinema-scrim {
+    background: radial-gradient(ellipse at center, theme('colors.asphalt-card'), theme('colors.asphalt') 75%);
+  }
+  .road-cinema-phone { @apply pointer-events-none absolute left-[38%] top-[5.5%] w-[24%]; }
+  .road-cinema-phone .device { @apply w-full; filter: none; }
+  .road-cinema-phone-screen { @apply absolute inset-x-[4.8%] top-[21.5%] h-[55%] bg-asphalt-card; }
+  .road-cinema-phone-guide, .road-cinema-phone-readout {
+    @apply absolute inset-x-[5%] flex items-center gap-[5%] bg-paper px-[5%] leading-tight text-ink;
+    font-size: clamp(0.28rem, 0.67vw, 0.56rem);
+  }
+  .road-cinema-phone-guide { top: 8.5%; height: 13.1%; }
+  .road-cinema-phone-guide svg { @apply shrink-0 text-accent; width: 14%; height: auto; }
+  .road-cinema-phone-guide span, .road-cinema-phone-guide strong { @apply block; }
+  .road-cinema-phone-readout { @apply font-semibold; top: 76.2%; height: 9%; }
+  .road-cinema-map, .road-cinema-line { @apply absolute inset-0 h-full w-full; }
+  .cinema-map-contours { fill: none; stroke: theme('colors.asphalt-line'); stroke-width: 1.2; }
+  .cinema-map-road { fill: none; stroke: theme('colors.asphalt-line'); stroke-width: 23; }
+  .cinema-route-line { fill: none; stroke: theme('colors.accent'); stroke-width: 6; stroke-linecap: round; }
+  .cinema-route-marker { fill: theme('colors.accent'); stroke: theme('colors.on-dark'); stroke-width: 2; }
+  .cinema-route-arrow { fill: theme('colors.on-accent'); }
+  .road-cinema-map text { fill: theme('colors.muted-dark'); font-weight: 700; font-size: 13px; letter-spacing: 0.13em; }
+  .road-cinema-chapter {
+    @apply absolute bottom-3 left-3 rounded-md border border-asphalt-line bg-asphalt px-2.5 py-1 text-xs font-semibold text-on-dark;
+  }
+  .road-cinema figcaption { @apply flex items-center justify-between gap-3 border-t border-asphalt-line px-3 py-3 sm:px-4; }
+  .road-cinema figcaption strong { @apply block font-semibold leading-tight; }
+  .road-cinema figcaption p { @apply mt-1 text-sm leading-snug text-muted-dark; }
+  .road-cinema-control { @apply inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-action border border-asphalt-line px-2.5 text-sm font-semibold hover:border-muted-dark; }
+  .road-cinema-control svg { @apply text-lg text-accent; }
+  .pillar-grid { @apply mt-8 grid gap-3 nav:grid-cols-3 nav:gap-4; }
+  .pillar, .evidence-card { @apply rounded-panel border border-line bg-card p-5 shadow-rest; }
+  .pillar-icon { @apply mb-3 text-[1.65rem]; }
+  .pillar p, .evidence-card p { @apply mt-2 max-w-[42ch] text-muted; }
+
+  .feature-roadmap { @apply grid min-w-0 gap-4 journey:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]; }
+  .feature-map-card { @apply min-w-0 self-start overflow-hidden rounded-panel border border-asphalt-line bg-asphalt-card text-on-dark shadow-rest; }
+  .feature-map-top, .feature-map-foot { @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2.5 text-sm sm:px-4; }
+  .feature-map-top > span:first-child { @apply inline-flex items-center gap-1.5 font-semibold; }
+  .feature-map-top svg { @apply text-base text-accent; }
+  .feature-map-top > span:last-child, .feature-map-key { @apply text-muted-dark; }
+  .feature-map { @apply relative isolate aspect-[8/5] border-y border-asphalt-line; background: radial-gradient(ellipse at 74% 37%, theme('colors.asphalt-card'), theme('colors.asphalt')); }
+  .feature-map-art { @apply pointer-events-none absolute inset-0 h-full w-full; }
+  .feature-map-art path { fill: none; }
+  .feature-contours { stroke: theme('colors.asphalt-line'); stroke-width: 1.4; opacity: 0.68; }
+  .feature-water { stroke: theme('colors.muted-dark'); stroke-width: 15; opacity: 0.12; }
+  .feature-road-rim { stroke: theme('colors.asphalt'); stroke-width: 17; }
+  .feature-road-base { stroke: theme('colors.asphalt-line'); stroke-width: 11; }
+  .feature-road-center { stroke: theme('colors.muted-dark'); stroke-width: 1.6; stroke-dasharray: 5 8; opacity: 0.38; }
+  .feature-road-plan { stroke: theme('colors.accent'); stroke-width: 9; opacity: 0.25; }
+  .feature-road-driven { stroke: theme('colors.accent'); stroke-width: 6; }
+  .feature-compass { @apply absolute left-2.5 top-2.5 inline-flex items-center gap-0.5 rounded-md border border-asphalt-line bg-asphalt px-1.5 py-0.5 text-xs text-muted-dark sm:left-4 sm:top-4; }
+  .feature-bike-halo { fill: theme('colors.accent'); stroke: theme('colors.on-accent'); stroke-width: 2; }
+  .feature-bike rect, .feature-bike ellipse { fill: theme('colors.on-accent'); }
+  .feature-bike path { stroke: theme('colors.on-accent'); stroke-width: 3; stroke-linecap: round; }
+  .feature-pin {
+    @apply absolute z-[1] grid min-h-11 min-w-11 place-items-center rounded-full text-on-dark;
+    transform: translate(-50%, -50%);
+  }
+  .feature-pin-letter { @apply grid size-7 place-items-center rounded-full border border-muted-dark bg-asphalt text-xs font-black sm:size-8 sm:text-sm; }
+  .feature-pin-label {
+    @apply absolute left-1/2 top-[calc(50%+0.95rem)] -translate-x-1/2 whitespace-nowrap rounded-md bg-asphalt px-1.5 leading-normal text-[0.6875rem] font-semibold sm:top-[calc(50%+1.2rem)] sm:px-2 sm:text-sm;
+  }
+  .feature-pin:is(:hover, [data-target]) .feature-pin-letter { @apply border-accent; }
+  .feature-pin[data-target] .feature-pin-letter { border-style: dashed; }
+  .feature-pin[aria-pressed='true'] .feature-pin-letter { @apply border-accent bg-accent text-on-accent; }
+  .feature-pin:focus-visible { z-index: 2; }
+  .feature-map-key { @apply inline-flex items-center gap-1.5; }
+  .feature-map-key i { @apply h-[3px] w-4 rounded-full bg-accent; }
+  .feature-map-foot p { @apply font-semibold; }
+  .feature-details {
+    @apply grid min-w-0 overflow-hidden rounded-panel border border-line bg-paper shadow-rest;
+  }
+  .feature-detail {
+    @apply grid min-w-0 content-center items-center justify-items-start gap-4 px-5 py-5 nav:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)];
+    grid-area: 1 / 1;
+  }
+  .feature-detail[aria-hidden] { visibility: hidden; }
+  .feature-detail > .device { width: min(62vw, 212px); justify-self: center; }
+  .feature-detail-copy { @apply min-w-0; }
+  .feature-detail-copy > p:not(.eyebrow) { @apply mt-3 text-muted; }
+  .feature-detail-copy ul { @apply mt-4 flex flex-wrap gap-1.5; }
+  .feature-detail-copy li { @apply rounded-full border border-line bg-card px-2 py-1 text-xs font-semibold leading-tight; }
+  .tab-list { @apply grid grid-cols-2 gap-2; }
+  .tab-list button { @apply min-h-12 rounded-action border border-line px-3 py-2 text-left; }
+  .tab-list button strong { @apply block text-base font-semibold leading-tight; }
+  .tab-list button span { @apply mt-1 hidden text-sm leading-snug text-muted min-[440px]:block; }
+  .tab-list button:hover { @apply border-muted; }
+  .tab-panels { @apply relative grid min-w-0 overflow-hidden; }
+  .tab-panel { @apply relative min-w-0 bg-asphalt; grid-area: 1 / 1; }
+  .tab-panel[data-showing] { z-index: 1; }
+  .tab-panel:not([data-showing]):not([data-arriving]) { visibility: hidden; }
+  .tab-panel:focus-visible { outline-offset: -6px; }
+
+  .demo-card { @apply rounded-panel border border-asphalt-line bg-asphalt-card p-3 nav:p-5; }
+  .demo-card .tab-list { @apply mb-3 min-[460px]:grid-cols-4; }
+  .demo-card .tab-list button { @apply border-asphalt-line text-center text-on-dark; }
+  .demo-card .tab-list button:hover { @apply border-muted-dark; }
+  .demo-card .tab-list button[aria-selected='true'] { @apply border-accent bg-accent text-on-accent; }
+  .demo-card .tab-panels { @apply rounded-action border border-asphalt-line bg-asphalt; }
+  .demo-card .tab-panels {
+    --ride-direction: 1;
+    --ride-duration: 900ms;
+    --ride-ease: cubic-bezier(.48, .04, .21, 1);
+  }
+  .demo-card .tab-panels[data-ride='reverse'] { --ride-direction: -1; }
+  .tab-panels[data-ride] .tab-panel[data-showing] {
+    animation: demo-panel-leave var(--ride-duration) both;
+  }
+  .tab-panel[data-arriving] {
+    z-index: 2;
+    animation: demo-panel-arrive var(--ride-duration) both;
+  }
+  .demo-tow {
+    @apply pointer-events-none absolute;
+    bottom: .4rem;
+    left: 100%;
+    width: clamp(4.5rem, 12vw, 7rem);
+    animation: demo-bike-approach var(--ride-duration) both;
+  }
+  [data-ride='reverse'] .demo-tow { left: auto; right: 100%; }
+  [data-ride='reverse'] .demo-tow svg { transform: scaleX(-1); }
+  .demo-tow svg {
+    @apply block w-full;
+    overflow: visible;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .demo-tow-line { @apply stroke-accent; stroke-width: 2; }
+  .demo-tow-ground { @apply stroke-asphalt-line; stroke-width: 2; }
+  .demo-tow-wheel {
+    @apply fill-asphalt stroke-on-dark;
+    stroke-width: 1.8;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: demo-wheel-spin 210ms linear infinite;
+  }
+  .demo-tow-frame { @apply stroke-on-dark; stroke-width: 2.6; }
+  .demo-tow-fairing { @apply fill-accent stroke-asphalt; stroke-width: 1; }
+  .demo-tow-rider { @apply fill-asphalt stroke-on-dark; stroke-width: 1.5; }
+  .demo-tow-visor { @apply stroke-accent; stroke-width: 1.6; }
+  .demo-tow-lamp { @apply stroke-on-dark; stroke-width: 2; }
+  .demo-panel { @apply grid h-full items-center justify-items-center gap-5 px-4 pb-10 pt-6 nav:grid-cols-[0.7fr_1.3fr] nav:px-7; }
+  .demo-panel .device { width: min(52vw, 205px); }
+  .demo-copy { @apply w-full max-w-[38rem]; }
+  .demo-copy > p { @apply mt-2.5 text-muted-dark; }
+  .demo-readout { @apply my-3; }
+  .demo-readout div { @apply flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 border-t border-asphalt-line py-2; }
+  .demo-readout dt { @apply text-sm text-muted-dark; }
+  .demo-readout dd { @apply font-semibold tabular-nums text-on-dark; }
+
+  .evidence-grid { @apply grid gap-3 sm:grid-cols-2 nav:gap-4; }
+  .evidence-card .evidence-module { @apply mt-3 text-sm font-semibold; }
+  .built-by { @apply mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-5; }
+  .built-by h3 { @apply mb-2; }
+  .built-by p { @apply max-w-[63ch] text-muted; }
+
+  .faq-grid { @apply grid items-start gap-2 journey:grid-cols-[0.7fr_1.3fr] journey:gap-10; }
+  .faq-list { @apply border-b border-line; }
+  .faq-list details { @apply border-t border-line; }
+  .faq-list summary { @apply flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold; }
+  .faq-list summary::-webkit-details-marker { display: none; }
+  .faq-list summary svg { @apply shrink-0 text-xl; }
+  .faq-list details[open] svg { transform: rotate(180deg); }
+  .faq-list details p { @apply max-w-[64ch] pb-4 text-muted; }
+
+  .closing {
+    @apply bg-accent text-on-accent;
+    background-image: linear-gradient(115deg, transparent 30%, color-mix(in srgb, theme('colors.accent') 83%, theme('colors.card')));
+  }
+  .closing-grid { @apply flex flex-wrap items-end justify-between gap-5; }
+  .closing-grid p:not(.eyebrow) { @apply mt-3; }
+  .closing-actions { @apply flex flex-wrap items-center gap-3; }
+  .footer { @apply py-8; }
+  .footer-row { @apply flex flex-wrap items-center justify-between gap-4; }
+  .footer-row nav { @apply flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold; }
+  .footer-row nav a:hover { @apply underline; }
+  .footer-notices { @apply mt-6 grid gap-5 border-t border-asphalt-line pt-5 text-sm text-muted-dark nav:grid-cols-2; }
+  .footer-notices h2 { @apply mb-1.5 text-base font-semibold tracking-normal text-on-dark; }
+}
+
+/* The bike rolls into position first. Both panels then move at the same speed
+   and the incoming panel keeps the tow line attached to its leading edge. */
+@keyframes demo-panel-arrive {
+  0%, 20% { transform: translateX(calc(-100% * var(--ride-direction))); animation-timing-function: var(--ride-ease); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes demo-panel-leave {
+  0%, 20% { transform: translateX(0); animation-timing-function: var(--ride-ease); }
+  100% { transform: translateX(calc(100% * var(--ride-direction))); }
+}
+
+@keyframes demo-bike-approach {
+  0% { transform: translateX(calc(-105% * var(--ride-direction))); animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
+  20%, 100% { transform: translateX(0); }
+}
+
+@keyframes demo-wheel-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (min-width: 700px) {
+  .trust-item + .trust-item { border-left: 1px solid theme('colors.asphalt-line'); }
+  .feature-detail > .device { width: min(100%, 145px); }
+}
+
+@media (min-width: 1200px) {
+  .hero h1 { font-size: clamp(4.25rem, 5.55vw, 5.25rem); }
+}
+
+@media (700px <= width < 1000px) {
+  .hero-media::after {
+    background:
+      linear-gradient(90deg, rgb(10 10 10 / 96%) 0%, rgb(10 10 10 / 88%) 43%, rgb(10 10 10 / 73%) 64%, rgb(10 10 10 / 16%) 100%),
+      linear-gradient(0deg, rgb(10 10 10 / 75%), transparent 30%);
+  }
+}
+
+@media (max-width: 699px) {
+  :root { scroll-padding-bottom: 4.75rem; }
+  h1 { font-size: clamp(2.3rem, 10.2vw, 4.5rem); }
+  .hero { min-height: clamp(35rem, 82svh, 43rem); }
+  .hero-inner { padding-block: 2.25rem 5.25rem; }
+  .hero-media::after {
+    background:
+      linear-gradient(90deg, rgb(10 10 10 / 90%) 0%, rgb(10 10 10 / 77%) 56%, rgb(10 10 10 / 55%) 100%),
+      linear-gradient(0deg, rgb(10 10 10 / 54%), transparent 30%, transparent 72%, rgb(10 10 10 / 30%));
+  }
+  .hero-status { margin-top: 1rem; }
+  .hero .actions { gap: 0.5rem 0.625rem; margin-top: 1.125rem; }
+  .hero .actions .text-link { min-height: 32px; display: inline-flex; align-items: center; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pillar, .evidence-card { transition: transform 160ms ease, box-shadow 160ms ease; }
+  .pillar:hover, .evidence-card:hover { transform: translateY(-2px); box-shadow: theme('boxShadow.raised'); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-tow { display: none; }
+  .tab-panels[data-ride] .tab-panel { animation-duration: 1ms; }
+  .feature-detail { opacity: 1 !important; transform: none !important; }
+}
