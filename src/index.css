@@ -399,6 +399,23 @@
   .hero-status { margin-top: 1rem; }
   .hero .actions { gap: 0.5rem 0.625rem; margin-top: 1.125rem; }
   .hero .actions .text-link { min-height: 32px; display: inline-flex; align-items: center; }
+
+  .demo-card .demo-tow {
+    top: .125rem;
+    bottom: auto;
+    width: 3.25rem;
+    animation-name: demo-bike-mobile;
+  }
+}
+
+/* Offset the bike against the moving panel so it stays inside the storyboard. */
+@keyframes demo-bike-mobile {
+  0% { transform: translateX(calc(.375rem * var(--ride-direction))); }
+  20% {
+    transform: translateX(calc(.625rem * var(--ride-direction)));
+    animation-timing-function: var(--ride-ease);
+  }
+  100% { transform: translateX(calc((-100% - .375rem) * var(--ride-direction))); }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
