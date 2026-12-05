@@ -387,9 +387,10 @@
 }
 
 @media (max-width: 699px) {
-  :root { scroll-padding-bottom: 4.75rem; }
+  :root { @apply bg-asphalt; scroll-padding-bottom: 4.75rem; }
   h1 { font-size: clamp(2.3rem, 10.2vw, 4.5rem); }
   .hero { min-height: 100svh; min-height: 100dvh; }
+  .hero-video-button { bottom: calc(.75rem + env(safe-area-inset-bottom, 0px)); }
   .hero-inner { padding-block: 2.25rem 5.25rem; }
   .hero-media::after {
     background:
