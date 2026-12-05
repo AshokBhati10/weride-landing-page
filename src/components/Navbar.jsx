@@ -46,20 +46,11 @@ export default function Navbar() {
   const active = useActiveSection();
 
   useEffect(() => {
-    function getScrollPosition() {
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      return Math.max(0, Math.min(window.scrollY, maxScroll));
-    }
-
-    let previousPosition = getScrollPosition();
     function updateVisibility() {
-      const position = getScrollPosition();
-      if (position !== previousPosition) {
-        setVisible(position > 0 && position < previousPosition);
-        previousPosition = position;
-      }
+      setVisible(window.scrollY > 60);
     }
 
+    updateVisibility();
     window.addEventListener('scroll', updateVisibility, { passive: true });
     return () => window.removeEventListener('scroll', updateVisibility);
   }, []);
